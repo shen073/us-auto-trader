@@ -25,7 +25,8 @@ class Settings:
     watchlist: str = _env("WATCHLIST", "US")
     symbols: list = field(default_factory=lambda: _env("SYMBOLS", "US.AAPL,US.MSFT,US.SPY").split(","))
     universe_file: str = _env("UNIVERSE_FILE", "universe.txt")  # extra codes scanned on top of the watchlist
-    strategy: str = _env("STRATEGY", "rsi")   # rsi | sma | mom | breakout (see strategy.py)
+    # best 2017-23 Sharpe (with 5 x 20% and a 25% trailing stop); see README
+    strategy: str = _env("STRATEGY", "mom")   # rsi | sma | mom | breakout | multi (see strategy.py)
     params: dict = field(default_factory=dict)  # {"rsi": {"entry": 5, ...}}; empty = defaults
     max_positions: int = int(_env("MAX_POSITIONS", 5))
 
@@ -47,7 +48,7 @@ class Settings:
     limit_buffer_pct: float = float(_env("LIMIT_BUFFER_PCT", 0.002))  # limit price = last ± 0.2%
     stop_loss_pct: float = float(_env("STOP_LOSS_PCT", 0.08))  # sell if price < cost × (1 - 8%); 0 = off
     take_profit_pct: float = float(_env("TAKE_PROFIT_PCT", 0))  # sell if price ≥ cost × (1 + x); 0 = off
-    trailing_stop_pct: float = float(_env("TRAILING_STOP_PCT", 0))  # sell if price ≤ peak × (1 - x); 0 = off
+    trailing_stop_pct: float = float(_env("TRAILING_STOP_PCT", 0.25))  # sell if price ≤ peak × (1 - x); 0 = off
     # don't open a position if the company reports within this many trading days (today included); 0 = off
     earnings_block_days: int = int(_env("EARNINGS_BLOCK_DAYS", 0))
     # opening gap = today's open vs yesterday's close (after-hours + pre-market news); 0 = off
