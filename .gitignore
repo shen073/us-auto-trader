@@ -1,0 +1,13 @@
+# Runtime data: logs, orders, positions, settings (Discord webhook / Telegram token), bar cache
+state/
+STOP
+
+# Windows shortcut (contains local paths)
+*.lnk
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

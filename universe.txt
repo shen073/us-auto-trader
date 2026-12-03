@@ -1,0 +1,89 @@
+# Extra stocks to scan on top of your moomoo watchlist. One moomoo code per line; # starts a comment.
+# Each new code uses 1 slot of moomoo's history quota (100 different stocks per 30 days).
+# Note: these are today's large caps, so backtests on them are somewhat optimistic (survivorship bias).
+
+# Technology & communication
+US.AVGO
+US.CRM
+US.ADBE
+US.NFLX
+US.CSCO
+US.QCOM
+US.TXN
+US.IBM
+US.NOW
+US.INTU
+US.AMAT
+US.LRCX
+US.KLAC
+US.PANW
+US.UBER
+US.PLTR
+US.SHOP
+
+# Financials
+US.JPM
+US.BAC
+US.WFC
+US.GS
+US.MS
+US.V
+US.MA
+US.AXP
+US.BLK
+US.C
+
+# Healthcare
+US.LLY
+US.UNH
+US.JNJ
+US.ABBV
+US.MRK
+US.PFE
+US.TMO
+US.ABT
+US.ISRG
+US.AMGN
+
+# Consumer
+US.WMT
+US.COST
+US.HD
+US.MCD
+US.KO
+US.PEP
+US.PG
+US.NKE
+US.SBUX
+US.LOW
+US.DIS
+US.BKNG
+
+# Energy, industrials, utilities
+US.XOM
+US.CVX
+US.CAT
+US.GE
+US.HON
+US.UNP
+US.RTX
+US.LMT
+US.DE
+US.BA
+US.NEE
+
+# Added to reach 100 stocks (uses the last 13 quota slots; SPY was already counted, so it is free)
+US.SPY
+US.ACN
+US.ANET
+US.T
+US.VZ
+US.SCHW
+US.SPGI
+US.DHR
+US.BMY
+US.TJX
+US.PM
+US.COP
+US.SO
+US.LIN
