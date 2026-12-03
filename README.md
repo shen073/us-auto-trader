@@ -39,15 +39,17 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ## 使用
 
 1. 打开 moomoo OpenD 并登录。
-2. 双击 **`Start US Auto Trader.bat`**。
+2. 双击 **`Start US Auto Trader.bat`**（macOS：`start.command`）。
 3. 点 **Start auto-trading**。窗口要一直开着，关掉就停止交易。
+4. 更新代码后点右上角 **↻ Restart (load updates)**：窗口自动关掉重开，等旧程序完全退出后再恢复自动交易（只在模拟盘恢复，实盘不会自动恢复）。
 
 | 标签页 | 作用 |
 |---|---|
 | Positions | 持仓、成本、止损价、盈亏 |
 | Today's plan | 今天的买卖计划（点 Scan now 可只预览不下单） |
 | Orders | 所有订单记录和原因 |
-| Research | 回测、比较 4 个策略、自动优化参数，一键采用 |
+| Research | 回测、比较 5 个策略、自动优化参数，一键采用 |
+| Report | 最新的每日 / 每周报告（点 Report now 立即生成） |
 | Settings | 策略、仓位、止损、风控、Telegram 通知 |
 | Log | 运行日志 |
 
@@ -71,7 +73,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - `maxret`：近一个月最大单日涨幅，越低越好，用来避开"彩票股"
 - `rev`：近 5 天跌得多的，赌短期反弹
 
-**优化方法是"前向选择"**，不穷举所有组合：先逐个测试单因子，留下最好的那个，然后每次尝试再加一个，只有训练期夏普提高至少 0.02 才保留。最终结果（100 只股票）是**只保留动量**，加任何第二个因子训练期都变差。完整对比见 `state/factor_selection.csv`。
+**优化方法是"前向选择"**，不穷举所有组合：先逐个测试单因子，留下最好的那个，然后每次尝试再加一个，只有训练期夏普提高至少 0.02 才保留。最终结果（100 只股票）是**只保留动量**，加任何第二个因子训练期都变差。完整对比见数据文件夹里的 `factor_selection.csv`。
 
 **规则（回测和实盘完全一致）：** 信号消失就卖 → 跌破成本 8% 止损（之后要等信号重置才能再买）→ 新信号按分数排序补满最多 5 只，每只 20%。
 
@@ -87,7 +89,23 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - **未成交订单：** 5 分钟没成交就撤单，按最新价重下剩下的股数，最多 3 次，部分成交也能处理。
 - **止损：** 交易时段每分钟检查一次。
 - **出错不退出：** OpenD 掉线或程序出错会自动重试，不会退出。
-- **重启不丢状态：** 今天交易过没有、还在跟踪的订单、止损冷却名单都保存在 `state/` 里。
+- **重启不丢状态：** 今天交易过没有、还在跟踪的订单、止损冷却名单都保存在数据文件夹里。
+- **防休眠：** 自动交易时阻止电脑空闲休眠（Windows 系统接口 / macOS 自带的 `caffeinate`）；合盖或手动睡眠仍会休眠。
+- **数据文件夹：** Windows 在 `%LOCALAPPDATA%\USAutoTrader\state`，macOS 在 `~/Library/Application Support/USAutoTrader/state`，故意放在 OneDrive / iCloud 之外，避免同步时文件被锁。旧版放在项目里 `state/` 的数据，第一次打开时会自动复制过去。可用环境变量 `QT_STATE_DIR` 指定别的位置。
+
+## 每日 / 每周报告
+
+每个交易日收盘后 10 分钟自动生成，保存在数据文件夹的 `reports/`，同时显示在 Report 标签页并发送通知。
+
+**每日报告：**
+- 账户总值、当天盈亏（从前一天收盘算起，和 SPY / QQQ 口径一致）
+- 现金，以及当天现金变化里"来自交易"和"不是来自交易"（股息、手续费、利息）的部分
+- 对比表：账户 vs SPY vs QQQ vs "买当天跑分前 5 名"，今天 / 昨天 / 最近 5 天
+- 开始以来的累计收益和最大回撤，以及同期回测的结果（看模拟盘和回测差多少）
+- 所有策略最近一个月的回测对比
+- 程序持仓、当天订单、止损卖出、被风控拦下的单
+
+**每周报告：** 每周最后一个交易日收盘后接着每日报告生成，保存在 `reports/weekly/`：本周每天的表现和累计收益、本周最大回撤、本周非交易现金合计、本周所有订单、持仓本周涨跌（最好 / 最差）、本周各策略回测对比。
 
 ## Telegram 通知（可选）
 
@@ -130,11 +148,15 @@ C:\tmp\qtvenv\Scripts\python -m pytest -q tests
 - `risk.py`：风控
 - `broker.py`：连接 moomoo
 - `notify.py`：通知
+- `report.py`：每日 / 每周报告
+- `earnings.py`：财报日期（财报前不买）
+- `data.py`：行情缓存
+- `config.py`：默认设置（可用 `QT_` 开头的环境变量覆盖）
 - `app.py`：窗口
 
-`state/` 是运行数据：日志、订单记录、设置、行情缓存。
+数据文件夹（见上面"可靠性"）是运行数据：日志、订单记录、设置、报告、行情缓存。设置里的 Telegram token 只存在这里，不在代码里。
 
-依赖装在 `C:\tmp\qtvenv`：pandas、numpy、moomoo-api、sv-ttk、pytest。
+依赖见 `requirements.txt`：pandas、numpy、moomoo-api、sv-ttk、pytest。
 
 ## 已知限制
 
